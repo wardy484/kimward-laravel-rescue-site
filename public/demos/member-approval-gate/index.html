@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Approval gate demo</title>
+<style>
+  :root {
+    --bg: #F4F1EC; --card: #FFFFFF; --ink: #22262A; --muted: #5E656B; --line: #DDD7CE;
+    --accent: #3E5C6E; --accent-soft: #E3EBF0; --ok: #2F6B4F; --ok-soft: #E2F0E8;
+    --no: #9A3B2E; --no-soft: #F6E4E0; --warn: #8A6A1F; --warn-soft: #F5EDD8;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1rem/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; font-weight: normal; margin: 0; line-height: 1.2; }
+  h1 { font-size: 1.7rem; }
+  h2 { font-size: 1.3rem; margin-bottom: 12px; }
+  h3 { font-size: 1.05rem; }
+  p { margin: 0; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  .note { background: var(--accent); color: #fff; font-size: .88rem; padding: 8px 16px; text-align: center; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 20px 16px 48px; display: grid; gap: 18px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+  .bar label { font-size: .9rem; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+  select { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); max-width: 100%; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .muted { color: var(--muted); }
+  .small { font-size: .88rem; }
+  .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  .member { display: grid; gap: 8px; align-content: start; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .avatar { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font-weight: 600; flex: none; }
+  .btn { border: 1px solid var(--accent); background: var(--accent); color: #fff; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+  .btn.ghost { background: transparent; color: var(--accent); }
+  .btn.ok { background: var(--ok); border-color: var(--ok); }
+  .btn.no { background: var(--no); border-color: var(--no); }
+  .btn.warn { background: var(--warn); border-color: var(--warn); }
+  .btn:disabled { opacity: .55; cursor: not-allowed; }
+  .pill { display: inline-block; font-size: .78rem; padding: 2px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+  .pill.ok { background: var(--ok-soft); color: var(--ok); }
+  .pill.no { background: var(--no-soft); color: var(--no); }
+  .pill.warn { background: var(--warn-soft); color: var(--warn); }
+  .video { aspect-ratio: 16 / 9; border-radius: 10px; background: linear-gradient(135deg, #39505E, #22313A); color: #DDE6EB; display: grid; place-items: center; text-align: center; padding: 12px; font-size: .88rem; }
+  .video b { display: block; font-size: 1.6rem; }
+  input[type=text], textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .thread { display: grid; gap: 6px; margin: 10px 0; }
+  .msg { padding: 7px 11px; border-radius: 10px; background: var(--accent-soft); max-width: 85%; }
+  .msg.me { background: var(--ok-soft); justify-self: end; }
+  .log { display: grid; gap: 6px; font-size: .88rem; }
+  .log div { display: grid; grid-template-columns: 22px 1fr; gap: 6px; }
+  .log .y { color: var(--ok); font-weight: 700; }
+  .log .n { color: var(--no); font-weight: 700; }
+  .two { display: grid; gap: 18px; grid-template-columns: 1fr; }
+  @media (min-width: 820px) { .two { grid-template-columns: 1.4fr 1fr; } }
+</style>
+</head>
+<body>
+<div class="note">A quick demo for your Upwork post: the approval gate, plus free-to-reply and paid-to-start messaging. Fake people, saved in your browser only. Built by Kim Ward.</div>
+
+<div class="wrap">
+  <div class="bar">
+    <h1>Members</h1>
+    <div class="row">
+      <label>Viewing as <select id="as"></select></label>
+      <button class="btn ghost" id="reset">Reset demo</button>
+    </div>
+  </div>
+
+  <div class="two">
+    <div id="main" style="display:grid;gap:18px"></div>
+    <div class="card">
+      <h2>Access checks</h2>
+      <p class="small muted" style="margin-bottom:10px">Every page and action asks the same rules first. Switch person and try things.</p>
+      <div class="log" id="log"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const KEY = 'member-approval-gate-v1';
+
+const seed = () => ({
+  as: 'mod',
+  members: [
+    { id: 'ruth', name: 'Ruth', age: 31, city: 'Leeds', about: 'Teacher, walker, terrible baker.', status: 'approved', plan: 'free', giftedUntil: null },
+    { id: 'daniel', name: 'Daniel', age: 34, city: 'Bristol', about: 'Engineer. Sings badly, cooks well.', status: 'approved', plan: 'paid', giftedUntil: null },
+    { id: 'grace', name: 'Grace', age: 29, city: 'Glasgow', about: 'Nurse on nights, hiker on days off.', status: 'approved', plan: 'free', giftedUntil: null },
+    { id: 'sam', name: 'Sam', age: 33, city: 'Cardiff', about: 'Just joined. Likes long lunches.', status: 'pending', plan: 'free', giftedUntil: null },
+    { id: 'esther', name: 'Esther', age: 27, city: 'York', about: 'Librarian. Board games at weekends.', status: 'pending', plan: 'free', giftedUntil: null },
+  ],
+  convos: [
+    { id: 'c1', from: 'daniel', to: 'ruth', status: 'requested', messages: [{ by: 'daniel', text: 'Hi Ruth, I loved your note about baking.' }] },
+  ],
+  blocks: [],
+  log: [],
+});
+
+let s;
+try { s = JSON.parse(localStorage.getItem(KEY)) || seed(); } catch { s = seed(); }
+
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} };
+const byId = (id) => s.members.find((m) => m.id === id);
+const nameOf = (id) => (id === 'mod' ? 'Moderator' : byId(id).name);
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const blocked = (a, b) => s.blocks.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+const canStartChats = (m) => m.plan === 'paid' || (m.giftedUntil && new Date(m.giftedUntil) > new Date());
+const convoBetween = (a, b) => s.convos.find((c) => (c.from === a && c.to === b) || (c.from === b && c.to === a));
+
+// The one place the rules live. Pages and buttons both call this.
+function can(actorId, action, target) {
+  if (actorId === 'mod') {
+    return action.startsWith('moderate') ? [true, 'moderator'] : [false, 'moderators only moderate'];
+  }
+  if (action.startsWith('moderate')) return [false, 'not a moderator'];
+
+  const me = byId(actorId);
+  if (me.status !== 'approved') return [false, 'your profile is not approved yet'];
+
+  if (action === 'browse') return [true, 'approved member'];
+
+  if (action === 'view' || action === 'watch-video') {
+    if (target.status !== 'approved') return [false, `${target.name} is not approved`];
+    if (blocked(me.id, target.id)) return [false, 'one of you blocked the other'];
+    return [true, action === 'watch-video' ? '5-minute signed link issued' : 'both approved'];
+  }
+
+  if (action === 'start') {
+    const [ok, why] = can(actorId, 'view', target);
+    if (!ok) return [false, why];
+    if (convoBetween(me.id, target.id)) return [false, 'conversation already exists'];
+    if (!canStartChats(me)) return [false, 'starting a conversation needs a subscription'];
+    return [true, me.plan === 'paid' ? 'subscriber' : 'gifted month'];
+  }
+
+  if (action === 'answer') {
+    if (target.to !== me.id || target.status !== 'requested') return [false, 'only the person asked can answer'];
+    return [true, 'replying is free'];
+  }
+
+  if (action === 'message') {
+    if (![target.from, target.to].includes(me.id)) return [false, 'not your conversation'];
+    if (target.status !== 'accepted') return [false, 'waiting for them to accept'];
+    const other = target.from === me.id ? target.to : target.from;
+    if (blocked(me.id, other)) return [false, 'one of you blocked the other'];
+    return [true, 'accepted conversation, free to reply'];
+  }
+
+  return [false, 'unknown action'];
+}
+
+function check(action, target, label) {
+  const [ok, why] = can(s.as, action, target);
+  s.log.unshift({ ok, text: `${nameOf(s.as)} → ${label}: ${why}` });
+  s.log = s.log.slice(0, 12);
+  return ok;
+}
+
+function act(fn) { fn(); save(); render(); }
+
+const avatar = (m) => `<div class="avatar">${esc(m.name[0])}</div>`;
+const statusPill = (m) => {
+  const cls = { approved: 'ok', pending: 'warn', rejected: 'no', flagged: 'warn' }[m.status];
+  return `<span class="pill ${cls}">${m.status}</span>`;
+};
+
+function renderModerator() {
+  const queue = s.members.filter((m) => m.status === 'pending' || m.status === 'flagged');
+  const queueHtml = queue.length ? queue.map((m) => `
+    <div class="card member">
+      <div class="row">${avatar(m)}<div><h3>${esc(m.name)}, ${m.age}</h3><p class="small muted">${esc(m.city)} · ${statusPill(m)}</p></div></div>
+      <div class="video"><div><b>▶</b>Verification video<br>plays through a 5-minute signed link</div></div>
+      <p class="small">${esc(m.about)}</p>
+      <input type="text" placeholder="Note for the record (optional)" data-note="${m.id}">
+      <div class="row">
+        <button class="btn ok" data-approve="${m.id}">Approve</button>
+        <button class="btn no" data-reject="${m.id}">Reject</button>
+        <button class="btn warn" data-flag="${m.id}">Flag</button>
+      </div>
+    </div>`).join('') : '<p class="muted">Queue is empty. Reset the demo to add new sign-ups.</p>';
+
+  const members = s.members.filter((m) => m.status === 'approved').map((m) => {
+    const gift = m.giftedUntil && new Date(m.giftedUntil) > new Date();
+    return `<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding-top:8px">
+      <span>${esc(m.name)} · <span class="pill">${m.plan === 'paid' ? 'subscriber' : gift ? 'gifted month' : 'free'}</span></span>
+      <button class="btn ghost" data-gift="${m.id}" ${m.plan === 'paid' || gift ? 'disabled' : ''}>Gift a free month</button>
+    </div>`;
+  }).join('');
+
+  return `
+    <div class="card"><h2>Review queue (${queue.length})</h2><div class="grid">${queueHtml}</div></div>
+    <div class="card"><h2>Approved members</h2><div style="display:grid;gap:8px">${members}</div></div>`;
+}
+
+function renderPending(me) {
+  return `
+    <div class="card member">
+      <div class="row">${avatar(me)}<div><h3>Hi ${esc(me.name)}</h3><p class="small muted">Profile status: ${statusPill(me)}</p></div></div>
+      <p>${me.status === 'rejected'
+        ? 'Your profile was not approved. You can read the moderator\'s reason in your email.'
+        : 'A moderator is checking your video. Until then nobody can see your profile, and you can\'t see anyone else\'s.'}</p>
+      <div class="row"><button class="btn ghost" data-try="browse">Try opening the members page anyway</button>
+      <button class="btn ghost" data-try="video">Try a member's video link</button></div>
+    </div>`;
+}
+
+function renderMember(me) {
+  const others = s.members.filter((m) => m.id !== me.id && m.status === 'approved' && !blocked(me.id, m.id));
+  const startOk = canStartChats(me);
+  const cards = others.map((m) => {
+    const existing = convoBetween(me.id, m.id);
+    const action = existing
+      ? `<span class="small muted">Conversation ${existing.status}</span>`
+      : `<button class="btn" data-start="${m.id}">${startOk ? 'Start a conversation' : '🔒 Start a conversation'}</button>`;
+    return `<div class="card member">
+      <div class="row">${avatar(m)}<div><h3>${esc(m.name)}, ${m.age}</h3><p class="small muted">${esc(m.city)}</p></div></div>
+      <p class="small">${esc(m.about)}</p>
+      <div class="row">${action}<button class="btn ghost" data-watch="${m.id}">Video</button><button class="btn ghost" data-block="${m.id}">Block</button></div>
+    </div>`;
+  }).join('') || '<p class="muted">Nobody else to show.</p>';
+
+  const mine = s.convos.filter((c) => (c.from === me.id || c.to === me.id) && c.status !== 'declined');
+  const inbox = mine.map((c) => {
+    const otherId = c.from === me.id ? c.to : c.from;
+    const thread = c.messages.map((x) => `<div class="msg ${x.by === me.id ? 'me' : ''}">${esc(x.text)}</div>`).join('');
+    let foot = '';
+    if (c.status === 'requested' && c.to === me.id) {
+      foot = `<div class="row"><button class="btn ok" data-accept="${c.id}">Accept</button><button class="btn ghost" data-decline="${c.id}">Decline</button></div>`;
+    } else if (c.status === 'requested') {
+      foot = '<p class="small muted">Waiting for them to accept.</p>';
+    } else {
+      foot = `<div class="row"><input type="text" placeholder="Write a reply" data-text="${c.id}" style="flex:1;min-width:160px"><button class="btn" data-send="${c.id}">Send</button></div>`;
+    }
+    return `<div class="card"><h3>${esc(nameOf(otherId))} <span class="pill">${c.status}</span></h3><div class="thread">${thread}</div>${foot}</div>`;
+  }).join('') || '<p class="muted">No conversations yet.</p>';
+
+  const planLine = me.plan === 'paid'
+    ? 'You subscribe, so you can start conversations.'
+    : startOk ? 'A moderator gifted you a free month.'
+    : 'Free plan: you can browse and reply, but starting a conversation needs a subscription.';
+
+  return `
+    <div class="card row" style="justify-content:space-between">
+      <span class="small">${planLine}</span>
+      ${me.plan === 'free' ? '<button class="btn ghost" data-subscribe>Pretend to subscribe</button>' : ''}
+    </div>
+    <div class="card"><h2>Browse</h2><div class="grid">${cards}</div></div>
+    <div class="card"><h2>Inbox</h2><div style="display:grid;gap:12px">${inbox}</div></div>`;
+}
+
+function render() {
+  const sel = document.getElementById('as');
+  sel.innerHTML = [['mod', 'Moderator'], ...s.members.map((m) => [m.id, `${m.name} (${m.status}${m.status === 'approved' ? ', ' + (canStartChats(m) ? 'can start chats' : 'free') : ''})`])]
+    .map(([v, l]) => `<option value="${v}" ${v === s.as ? 'selected' : ''}>${esc(l)}</option>`).join('');
+
+  const main = document.getElementById('main');
+  if (s.as === 'mod') main.innerHTML = renderModerator();
+  else {
+    const me = byId(s.as);
+    main.innerHTML = me.status === 'approved' ? renderMember(me) : renderPending(me);
+  }
+
+  document.getElementById('log').innerHTML = s.log.length
+    ? s.log.map((l) => `<div><span class="${l.ok ? 'y' : 'n'}">${l.ok ? '✓' : '✗'}</span><span>${esc(l.text)}</span></div>`).join('')
+    : '<p class="muted">Nothing checked yet.</p>';
+}
+
+document.getElementById('as').addEventListener('change', (e) => act(() => {
+  s.as = e.target.value;
+  if (s.as !== 'mod') check('browse', null, 'open members page');
+}));
+
+document.getElementById('reset').addEventListener('click', () => act(() => { s = seed(); }));
+
+document.getElementById('main').addEventListener('click', (e) => {
+  const d = e.target.closest('button')?.dataset;
+  if (!d) return;
+  const note = (id) => document.querySelector(`[data-note="${id}"]`)?.value.trim();
+
+  act(() => {
+    if (d.approve && check('moderate', null, `approve ${byId(d.approve).name}`)) byId(d.approve).status = 'approved';
+    if (d.reject && check('moderate', null, `reject ${byId(d.reject).name}${note(d.reject) ? ' (' + note(d.reject) + ')' : ''}`)) byId(d.reject).status = 'rejected';
+    if (d.flag && check('moderate', null, `flag ${byId(d.flag).name}${note(d.flag) ? ' (' + note(d.flag) + ')' : ''}`)) byId(d.flag).status = 'flagged';
+    if (d.gift && check('moderate', null, `gift ${byId(d.gift).name} a month`)) {
+      byId(d.gift).giftedUntil = new Date(Date.now() + 30 * 864e5).toISOString();
+    }
+    if (d.try === 'browse') check('browse', null, 'open members page');
+    if (d.try === 'video') check('watch-video', byId('ruth'), "open Ruth's video link");
+    if (d.watch) check('watch-video', byId(d.watch), `watch ${byId(d.watch).name}'s video`);
+    if (d.start) {
+      const target = byId(d.start);
+      if (check('start', target, `start a conversation with ${target.name}`)) {
+        s.convos.push({ id: 'c' + Date.now(), from: s.as, to: target.id, status: 'requested', messages: [{ by: s.as, text: `Hi ${target.name}, nice to meet you.` }] });
+      }
+    }
+    if (d.accept) {
+      const c = s.convos.find((x) => x.id === d.accept);
+      if (check('answer', c, `accept ${nameOf(c.from)}'s request`)) c.status = 'accepted';
+    }
+    if (d.decline) {
+      const c = s.convos.find((x) => x.id === d.decline);
+      if (check('answer', c, `decline ${nameOf(c.from)}'s request`)) c.status = 'declined';
+    }
+    if (d.send) {
+      const c = s.convos.find((x) => x.id === d.send);
+      const text = document.querySelector(`[data-text="${d.send}"]`).value.trim();
+      if (text && check('message', c, `reply in ${nameOf(c.from === s.as ? c.to : c.from)} chat`)) c.messages.push({ by: s.as, text });
+    }
+    if (d.block) {
+      s.blocks.push([s.as, d.block]);
+      s.log.unshift({ ok: true, text: `${nameOf(s.as)} blocked ${byId(d.block).name}. Neither sees the other now.` });
+    }
+    if ('subscribe' in d) {
+      byId(s.as).plan = 'paid';
+      s.log.unshift({ ok: true, text: `${nameOf(s.as)} subscribed (pretend, no payment taken)` });
+    }
+  });
+});
+
+render();
+</script>
+</body>
+</html>
