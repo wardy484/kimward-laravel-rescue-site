@@ -251,7 +251,7 @@ nav .nav-contact:hover {
 }
 
 h1 {
-  font-size: clamp(3rem, 7.4vw, 6rem);
+  font-size: clamp(2.6rem, 5.6vw, 4.5rem);
 }
 
 h1 em {
@@ -519,6 +519,21 @@ h3 {
   color: var(--muted);
 }
 
+.case-study {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+
+.case-study dt {
+  font-weight: 800;
+}
+
+.case-study dd {
+  margin: 2px 0 0;
+  color: var(--muted);
+}
+
 .project-copy .note {
   padding: 10px 14px;
   border-radius: 14px;
@@ -691,6 +706,8 @@ h3 {
 .principle-butter { background: var(--butter); }
 .principle-sky { background: var(--sky); }
 .principle-peach { background: var(--peach); }
+.principle-mint { background: var(--mint); }
+.principle-lilac { background: var(--lilac); }
 
 .principle-number {
   display: grid;
@@ -760,6 +777,18 @@ h3 {
   background: var(--lilac);
   border-radius: 45% 55% 60% 40% / 55% 45% 55% 45%;
   animation: morph 10s ease-in-out infinite alternate-reverse;
+}
+
+.contact-intro {
+  max-width: 46ch;
+  margin-top: 24px;
+  color: var(--muted);
+  font-size: 1.15rem;
+  line-height: 1.5;
+}
+
+.contact-button {
+  margin-top: 32px;
 }
 
 .contact-email {
@@ -862,8 +891,17 @@ h3 {
     font-size: 1rem;
   }
 
-  nav a:not(.nav-contact) {
-    display: none;
+  .site-header {
+    flex-wrap: wrap;
+  }
+
+  nav {
+    flex-wrap: wrap;
+  }
+
+  nav a {
+    padding: 8px 12px;
+    font-size: 0.9rem;
   }
 
   .hello-pill {
