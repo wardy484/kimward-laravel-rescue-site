@@ -82,9 +82,9 @@
             Kim Ward
         </a>
         <nav aria-label="Main navigation">
-            <a href="#work">Work</a>
-            <a href="#about">About</a>
-            <a class="nav-contact" href="#contact">Say hello</a>
+            <a href="#services">Services</a>
+            <a href="#case-studies">Case studies</a>
+            <a class="nav-contact" href="#contact">Get in touch</a>
         </nav>
     </header>
     <main id="main" tabindex="-1">
@@ -92,14 +92,13 @@
             <div class="hero-copy">
                 <p class="hello-pill"><span class="status-dot" aria-hidden="true"></span> Lead engineer at <a
                         href="https://tutorful.co.uk/">Tutorful</a></p>
-                <h1 id="hero-title">Hi, I’m Kim.<br><em>I build software.</em></h1>
-                <p class="hero-description">I help businesses solve problems with software. Tell me what’s getting
-                    in the way and I’ll find the simplest fix.</p>
-                <p class="hero-description">Need a specialist? Laravel is my home ground, with Vue and Flutter
-                    alongside. And I build with AI coding agents every day.</p>
+                <h1 id="hero-title">I fix web apps that aren’t working <em>as they should.</em></h1>
+                <p class="hero-description">I’m Kim Ward. I help businesses get troubled Laravel projects back on
+                    track, fix Stripe payment problems and make apps built with AI more reliable.</p>
                 <div class="hero-actions">
-                    <a class="button" href="#work">See my work <span aria-hidden="true">↓</span></a>
-                    <a class="button button-soft" href="#contact">Say hello</a>
+                    <a class="button" href="#contact">Tell me about your project</a>
+                    <a class="button button-soft" href="#case-studies">See case studies <span
+                            aria-hidden="true">↓</span></a>
                 </div>
                 <ul class="stack" aria-label="Things I work with">
                     <li class="peach">Laravel</li>
@@ -124,10 +123,34 @@
             </a>
         </section>
 
-        <section class="work-section shell section-space" id="work" aria-labelledby="work-title">
+        <section class="services-section shell section-space" id="services" aria-labelledby="services-title">
             <div class="section-heading">
-                <p class="eyebrow">Selected work</p>
-                <h2 id="work-title">Things I’ve <em>worked on.</em></h2>
+                <p class="eyebrow">Services</p>
+                <h2 id="services-title">What I <em>can fix.</em></h2>
+            </div>
+            <div class="principles">
+                <article class="principle-peach">
+                    <h3>Laravel rescue</h3>
+                    <p>Recurring bugs, slow pages or a codebase nobody wants to touch? I’ll find out what’s going
+                        wrong, explain your options and fix what matters most.</p>
+                </article>
+                <article class="principle-mint">
+                    <h3>Stripe fixes</h3>
+                    <p>A customer’s paid, but your app thinks they haven’t. I trace problems with checkout,
+                        subscriptions and webhooks, then fix the underlying cause.</p>
+                </article>
+                <article class="principle-lilac">
+                    <h3>Stabilising AI-built apps</h3>
+                    <p>You’ve built something useful with AI, but each change seems to break something else. I’ll
+                        review the code, tackle the fragile parts and add tests around the features you rely on.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="work-section shell section-space" id="case-studies" aria-labelledby="case-studies-title">
+            <div class="section-heading">
+                <p class="eyebrow">Case studies</p>
+                <h2 id="case-studies-title">Things I’ve <em>worked on.</em></h2>
             </div>
 
             <article class="project project-peach" aria-labelledby="tutorful-title">
@@ -141,8 +164,13 @@
                     <p class="eyebrow">Lead Software Engineer · 2018–now</p>
                     <h3 id="tutorful-title">Tutorful</h3>
                     <p class="project-lede">Hands-on engineering on a live tutoring marketplace.</p>
-                    <p>Booking, pricing, Stripe billing, messaging, onboarding, APIs and the admin tools behind
-                        them. Lead since 2021.</p>
+                    <dl class="case-study">
+                        <div>
+                            <dt>What I changed</dt>
+                            <dd>Booking, pricing, Stripe billing, messaging, onboarding, APIs and the admin tools
+                                behind them. Lead since 2021.</dd>
+                        </div>
+                    </dl>
                     <ul class="tags" aria-label="Technologies">
                         <li>Laravel</li><li>Vue.js</li><li>MySQL</li><li>Stripe</li>
                     </ul>
@@ -161,8 +189,25 @@
                     <p class="eyebrow">Laravel backend · Fitness app</p>
                     <h3 id="sgs-title">Strong Girl Society</h3>
                     <p class="project-lede">Took over and stabilised the backend of a fitness app.</p>
-                    <p>Training programmes, recipes, community features, plus Strava and RevenueCat integrations.
-                        Finished half-built features and made the whole thing dependable.</p>
+                    <dl class="case-study">
+                        <div>
+                            <dt>The problem</dt>
+                            <dd>A fitness app’s Laravel backend needed stabilising.</dd>
+                        </div>
+                        <div>
+                            <dt>What I found</dt>
+                            <dd>Half-built features.</dd>
+                        </div>
+                        <div>
+                            <dt>What I changed</dt>
+                            <dd>Finished the half-built features and worked on training programmes, recipes,
+                                community features, plus Strava and RevenueCat integrations.</dd>
+                        </div>
+                        <div>
+                            <dt>The outcome</dt>
+                            <dd>A dependable backend behind the SGS app, which is live on the App Store.</dd>
+                        </div>
+                    </dl>
                     <p class="note">Backend only. The React Native app was built by the mobile team.</p>
                     <ul class="tags" aria-label="Technologies">
                         <li>Laravel</li><li>PHP</li><li>Integrations</li><li>Debugging</li>
@@ -182,8 +227,17 @@
                     <p class="eyebrow">Flutter + Laravel · Meal planning</p>
                     <h3 id="plates-and-plans-title">Plates & Plans</h3>
                     <p class="project-lede">Built most of a meal-planning app, front to back.</p>
-                    <p>Flutter screens from supplied designs, Laravel APIs and product logic, and RevenueCat
-                        subscriptions.</p>
+                    <dl class="case-study">
+                        <div>
+                            <dt>What I changed</dt>
+                            <dd>Flutter screens from supplied designs, Laravel APIs and product logic, and RevenueCat
+                                subscriptions.</dd>
+                        </div>
+                        <div>
+                            <dt>The outcome</dt>
+                            <dd>Plates & Plans is released on the App Store.</dd>
+                        </div>
+                    </dl>
                     <p class="note">Screenshots show the released app, which may include changes after handover.</p>
                     <ul class="tags" aria-label="Technologies">
                         <li>Flutter</li><li>Laravel</li><li>RevenueCat</li><li>APIs</li>
@@ -248,7 +302,11 @@
                 <span class="blob blob-three" aria-hidden="true"></span>
                 <span class="blob blob-four" aria-hidden="true"></span>
                 <p class="eyebrow">Get in touch</p>
-                <h2 id="contact-title">Got a problem to solve? <em>Let’s chat.</em></h2>
+                <h2 id="contact-title">What’s <em>going wrong?</em></h2>
+                <p class="contact-intro">Tell me a little about your app, what’s happening and what you’d like it
+                    to do instead. You don’t need to know what’s causing the problem.</p>
+                <a class="button contact-button" href="mailto:hello@kimward.co.uk?subject=Project%20enquiry">Send an
+                    enquiry</a>
                 <a class="contact-email" href="mailto:hello@kimward.co.uk">hello@kimward.co.uk</a>
                 <div class="contact-links">
                     <a href="https://github.com/wardy484">GitHub <span aria-hidden="true">↗</span></a>
